@@ -1,2 +1,20 @@
-# dba-experience
-This repository contains code and explanations that I reviewed while working as a DBA and for my studies. Since I could not directly access the code due to security reasons, I created and saved examples.
+# Oracle SQL 튜닝 · 인덱스 설계 사례
+
+DBA 인턴십(2026.01.05 ~ 2026.03.31) 동안 다룬 쿼리 성능 문제와 해결 과정을 정리했습니다.
+실제 쿼리와 데이터는 보안상 가져올 수 없어서, **같은 구조로 다시 만든 예제**로 정리했습니다.
+
+## 인턴십에서 한 일
+- 목표: 5초 이상 걸리는 쿼리를 찾아 실행시간 줄이기
+- 가장 큰 성과: 30초를 넘겨 타임아웃 오류로 끊기던 쿼리들을 **2초대**로 줄여, 사용자에게 오류 대신 결과가 나가도록 정상화
+- 방법: 실행계획(EXPLAIN PLAN)으로 원인 확인 → 쿼리 재작성 · 인덱스 설계 · 힌트 적용
+
+## 사례
+| 사례 | 문제 | 해결 | 결과 |
+|---|---|---|---|
+| Case 01 | 날짜 컬럼에 `TO_CHAR`를 씌워 인덱스를 못 탐 | 컬럼은 그대로 두고 상수 쪽을 범위 조건으로 변경 | 3.5s → 0.1s (97% 감소), Full Scan → Index Range Scan |
+| Case 02 | 대용량 테이블의 존재 여부 체크 쿼리 타임아웃 | `IN` → `EXISTS`, 서브쿼리 조인 컬럼 인덱스 활용 | 조건 만족 시 바로 멈추는 Semi-Join으로 처리 |
+| Case 03 | 통계 정보가 오래돼 옵티마이저가 잘못된 경로 선택 | 힌트로 인덱스·조인 순서 지정, 근본 해결은 통계 갱신 | 실행 경로 안정화 |
+
+## 문서
+- [SQL 튜닝 사례](SQL%20튜닝%20사례.md)
+- [인덱스 설계 전략](인덱스%20설계%20전략.md) — 복합 인덱스 컬럼 순서, 함수 기반 인덱스, 사용하지 않는 인덱스 모니터링
